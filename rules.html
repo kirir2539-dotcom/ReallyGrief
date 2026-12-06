@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Правила сервера | ReallyGrief</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--bg:#0b0c10;--card:#13151d;--hover:#1a1d28;--orange:#ff8c00;--gold:#ffb800;--red:#ff3b3b;--green:#2ecc71;--text:#fff;--muted:#9aa0b4;--border:rgba(255,140,0,.25);--glow:0 0 25px rgba(255,140,0,.3)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:var(--bg);color:var(--text);background-image:radial-gradient(circle at 15% 10%,rgba(255,140,0,.1) 0%,transparent 40%),radial-gradient(circle at 85% 80%,rgba(255,60,0,.07) 0%,transparent 40%);min-height:100vh;line-height:1.6}
+header{background:rgba(11,12,16,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav{max-width:1150px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-size:26px;font-weight:900;text-transform:uppercase;background:linear-gradient(90deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ip{background:rgba(255,140,0,.15);border:1px solid var(--orange);padding:9px 18px;border-radius:10px;font-weight:800;font-size:14px;color:var(--gold);cursor:pointer;transition:.25s}
+.ip:hover{background:var(--orange);color:#000;box-shadow:var(--glow)}
+.hero{max-width:1150px;margin:40px auto 25px;padding:0 20px;text-align:center}
+.tag{display:inline-block;background:rgba(255,140,0,.15);border:1px solid var(--border);color:var(--gold);font-size:12px;font-weight:800;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:12px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:900;text-transform:uppercase;margin-bottom:10px}
+.hero h1 span{background:linear-gradient(90deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);max-width:650px;margin:0 auto}
+.controls{max-width:1150px;margin:0 auto 30px;padding:0 20px;display:flex;flex-direction:column;gap:15px}
+.search{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 20px;color:#fff;font-size:15px;outline:none}
+.search:focus{border-color:var(--orange);box-shadow:var(--glow)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
+.tab:hover{border-color:var(--orange);color:#fff}
+.tab{background:var(--card);border:2px solid rgba(255,215,0,.45);color:var(--muted);padding:10px 18px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s}
+.tab:hover{border-color:#ffe600;color:#fff;box-shadow:0 0 15px rgba(255,230,0,.6)}.wrap{max-width:1150px;margin:0 auto 60px;padding:0 20px;display:grid;gap:24px}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--gold));color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0}
+.sec-head h2{font-size:19px;font-weight:800;text-transform:uppercase}
+.list{display:grid;gap:10px}
+.item{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:15px;transition:.2s}
+.item:hover{background:var(--hover);border-color:rgba(255,140,0,.4)}
+.info{display:flex;gap:12px;align-items:flex-start}
+.num{background:rgba(255,140,0,.15);color:var(--gold);font-weight:800;font-size:13px;padding:3px 9px;border-radius:7px;border:1px solid rgba(255,140,0,.3);white-space:nowrap}
+.txt{font-size:14.5px;color:#e4e7f0}
+.pun{background:rgba(255,59,59,.15);color:#ff6b6b;border:1px solid rgba(255,59,59,.3);padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap;text-transform:uppercase}
+.pun.warn{background:rgba(255,184,0,.15);color:var(--gold);border-color:rgba(255,184,0,.3)}
+.pun.ok{background:rgba(46,204,113,.15);color:var(--green);border-color:rgba(46,204,113,.3)}
+.toast{position:fixed;bottom:25px;right:25px;background:linear-gradient(90deg,var(--orange),var(--gold));color:#000;font-weight:800;padding:12px 22px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1}
+footer{text-align:center;padding:25px;border-top:1px solid rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+@media(max-width:700px){.item{flex-direction:column}}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(650px circle at var(--x,50%) var(--y,50%),rgba(255,140,0,.18),transparent 70%)}
+#embers{position:fixed;inset:0;pointer-events:none;z-index:-1}
+</div>
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="logo">REALLYGRIEF</div><div class="ip" id="ipBtn">⚡ IP: hydragrief.fgh.wth</div></div></header><div class="menu">
+    <a href="index.html">Главная</a>
+    <a href="rules.html">Правила</a>
+    <a href="admin-team.html">Админ тим</a>
+</div>
+<div class="hero"><div class="tag">Режим: Гриферское выживание</div><h1>Правила <span>ReallyGrief</span></h1><p>Незнание правил не освобождает от ответственности. Заходя на сервер, вы автоматически соглашаетесь со всеми пунктами ниже.</p></div>
+<div class="controls">
+<input type="text" class="search" id="search" placeholder="🔍 Поиск по правилам (читы, гриф, чат, проверка, донат)...">
+<div class="tabs">
+<button class="tab active" data-cat="all">Все разделы</button>
+<button class="tab" data-cat="gen">1. Общие</button>
+<button class="tab" data-cat="chat">2. Чат</button>
+<button class="tab" data-cat="grief">3. Гриф и PvP</button>
+<button class="tab" data-cat="cheat">4. Читы и проверки</button>
+<button class="tab" data-cat="don">5. Донат-права</button>
+</div>
+</div>
+<div class="wrap">
+<div class="sec" data-cat="gen">
+<div class="sec-head"><div class="icon">1</div><h2>Общие положения</h2></div>
+<div class="list">
+<div class="item"><div class="info"><span class="num">1.1</span><span class="txt">Регистрируясь на проекте ReallyGrief, игрок подтверждает ознакомление и полное согласие с данным сводом правил.</span></div><span class="pun warn">Обязательно</span></div>
+<div class="item"><div class="info"><span class="num">1.2</span><span class="txt">Запрещена продажа, покупка, обмен или передача игровых аккаунтов, привилегий и ресурсов за реальные деньги.</span></div><span class="pun">Бан навсегда</span></div>
+<div class="item"><div class="info"><span class="num">1.3</span><span class="txt">Запрещены никнеймы и префиксы, содержащие оскорбления, рекламу или имитирующие ники администрации проекта.</span></div><span class="pun">Бан аккаунта</span></div>
+<div class="item"><div class="info"><span class="num">1.4</span><span class="txt">Ответственность за безопасность аккаунта несёт владелец. При взломе ресурсы и донат не восстанавливаются но вы можете попросить назад ресы у владельца.</span></div><span class="pun warn">С возвратом</span></div>
+<div class="item"><div class="info"><span class="num">1.5</span><span class="txt">Запрещён обход наказания (бана или мута) с помощью твинк-аккаунтов или смены IP.</span></div><span class="pun">Бан твинка</span></div>
+</div>
+</div>
+<div class="sec" data-cat="chat">
+<div class="sec-head"><div class="icon">2</div><h2>Правила поведения в чате</h2></div>
+<div class="list">
+<div class="item"><div class="info"><span class="num">2.1</span><span class="txt">Запрещён флуд (от 3 однотипных сообщений подряд), спам и злоупотребление КАПСОМ (более 50% текста).</span></div><span class="pun warn">Мут 30–60 мин</span></div>
+<div class="item"><div class="info"><span class="num">2.2</span><span class="txt">Запрещено оскорбление игроков, провокации на конфликт и чрезмерная токсичность в глобальном чате.</span></div><span class="pun">Мут 2 часа</span></div>
+<div class="item"><div class="info"><span class="num">2.3</span><span class="txt">Категорически запрещено оскорбление родных и близких игроков в любой форме, включая завуалированные намёки.</span></div><span class="pun">Мут 12 ч / Бан 3 дн</span></div>
+<div class="item"><div class="info"><span class="num">2.4</span><span class="txt">Запрещено разжигание межнациональной и религиозной розни, пропаганда нацизма, экстремизма и запрещённых веществ.</span></div><span class="pun">Бан 7–30 дней</span></div>
+<div class="item"><div class="info"><span class="num">2.5</span><span class="txt">Запрещена реклама сторонних Minecraft-серверов, Discord-каналов, стримов (без статуса Media) и вредоносных ссылок.</span></div><span class="pun">Бан навсегда</span></div>
+</div>
+</div>
+<div class="sec" data-cat="grief">
+<div class="sec-head"><div class="icon">3</div><h2>Гриферство и игровой процесс</h2></div>
+<div class="list">
+<div class="item"><div class="info"><span class="num">3.1</span><span class="txt">Гриферство, рейды баз с помощью TNT/кристаллов/визеров, трапки, обман при обмене и PvP в открытом мире полностью разрешены (используйте /trade для безопасных сделок).</span></div><span class="pun ok">Разрешено</span></div>
+<div class="item"><div class="info"><span class="num">3.2</span><span class="txt">Запрещено использование багов сервера и ошибок плагинов (дюп вещей, прохождение сквозь блоки, багоюз в КТ/PvP, выход за границу мира).</span></div><span class="pun">Бан 14–30 дн</span></div>
+<div class="item"><div class="info"><span class="num">3.3</span><span class="txt">Запрещено создание лаг-машин и сверхнагруженных механизмов из редстоуна/воронок, вызывающих падение TPS сервера.</span></div><span class="pun">Бан 14 дн + снос</span></div>
+<div class="item"><div class="info"><span class="num">3.4</span><span class="txt">Запрещено создание неиграбельных зон вокруг чужих приватов с целью краша клиента игрока (массивные лавакасты до высоты мира).</span></div><span class="pun">Бан 7 дней</span></div>
+<div class="item"><div class="info"><span class="num">3.5</span><span class="txt">Запрещено превышение лимита участников в тиме на PvP-аренах и ивентах (захват мистического сундука или босса).</span></div><span class="pun">Бан 3 дня</span></div>
+</div>
+</div>
+
+<div class="sec" data-cat="cheat">
+<div class="sec-head"><div class="icon">4</div><h2>Запрещённое ПО и проверки</h2></div>
+<div class="list">
+<div class="item"><div class="info"><span class="num">4.1</span><span class="txt">Запрещено хранение, использование и распространение чит-клиентов, X-Ray текстурпаков, макросов, автокликеров и запрещённых модов (FreeCam, Baritone, HitBox, ElytraSwap).</span></div><span class="pun">Бан 30 дней</span></div>
+<div class="item"><div class="info"><span class="num">4.2</span><span class="txt">Запрещено осознанное тиммейтерство (игра в одной команде, проживание в одном регионе, совместный гриф) с читером.</span></div><span class="pun">Бан 15 дней</span></div>
+<div class="item"><div class="info"><span class="num">4.3</span><span class="txt">При вызове на проверку игрок обязан за 3 минуты предоставить Discord или AnyDesk. Выход с сервера, отказ или очистка папок приравниваются к признанию.</span></div><span class="pun">Бан 30 дней</span></div>
+</div>
+</div>
+
+<div class="sec" data-cat="don">
+<div class="sec-head"><div class="icon">5</div><h2>Донат-услуги и права</h2></div>
+<div class="list">
+<div class="item"><div class="info"><span class="num">5.1</span><span class="txt">Донатерам запрещено злоупотреблять командами /ban, /mute, /kick, /tempban без наличия доказательств нарушения.</span></div><span class="pun">Бан 7 дн / Снятие</span></div>
+<div class="item"><div class="info"><span class="num">5.2</span><span class="txt">Донатер обязан хранить скриншот или видео нарушения 3 дня после выдачи наказания и предоставить их администрации по запросу.</span></div><span class="pun">Бан 3 дня</span></div>
+<div class="item"><div class="info"><span class="num">5.3</span><span class="txt">Запрещено использование /fly, /god, /vanish в PvP-бою, при грифе или флуд в /bc.</span></div><span class="pun">Бан 5 дней</span></div>
+<div class="item"><div class="info"><span class="num">5.4</span><span class="txt">Покупка привилегий и кейсов на ReallyGrief является добровольным пожертвованием и возврату не подлежит.</span></div><span class="pun warn">Без возврата</span></div>
+</div>
+</div>
+</div>
+<div class="wrap" id="socials">
+<h2 class="sec-title">Наши <span>соцсети</span></h2>
+<div class="socials">
+<a href="https://t.me/reallyblorld" target="_blank" class="soc-card">
+<div class="soc-name">✈️ Telegram канал</div>
+<div class="soc-desc">Анонсы вайпов, промокоды на донат и розыгрыши кейсов</div>
+</a>
+<a href="https://discord.gg/wUbKmvvt2u" target="_blank" class="soc-card">
+<div class="soc-name">💬 Discord сервер</div>
+<div class="soc-desc">Поиск тимы, общение в войсе и быстрая связь с модерацией</div>
+</a>
+</div>
+</div>
+```javascript
+<script>
+document.getElementById('ipBtn').onclick = function() {
+    navigator.clipboard.writeText('hydragrief.fgh.wtf');
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2500);
+};
+
+var tabs = document.querySelectorAll('.tab');
+var secs = document.querySelectorAll('.sec');
+
+tabs.forEach(function(btn) {
+    btn.onclick = function() {
+        tabs.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var cat = btn.getAttribute('data-cat');
+        secs.forEach(function(s) {
+            s.style.display = (cat === 'all' || s.getAttribute('data-cat') === cat) ? 'block' : 'none';
+        });
+    };
+});
+
+document.getElementById('search').oninput = function(e) {
+    var q = e.target.value.toLowerCase().trim();
+    secs.forEach(function(s) {
+        var found = false;
+        s.querySelectorAll('.item').forEach(function(item) {
+            if (item.innerText.toLowerCase().indexOf(q) !== -1) {
+                item.style.display = 'flex';
+                found = true;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        s.style.display = found ? 'block' : 'none';
+    });
+};
+document.addEventListener('mousemove', function(e) {
+    document.body.style.setProperty('--x', e.clientX + 'px');
+    document.body.style.setProperty('--y', e.clientY + 'px');
+});
+var c = document.getElementById('embers'), ctx = c.getContext('2d'), sparks = [];
+function resize() { c.width = innerWidth; c.height = innerHeight; }
+window.onresize = resize; resize();
+
+for (var i = 0; i < 45; i++) {
+    sparks.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: Math.random() * 2.5 + 1,
+        vy: Math.random() * 1.2 + 0.4,
+        vx: (Math.random() - 0.5) * 0.6,
+        a: Math.random() * 0.7 + 0.2
+    });
+}
+
+function drawSparks() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    sparks.forEach(function(p) {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) { p.y = c.height + 10; p.x = Math.random() * c.width; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 165, 0, ' + p.a + ')';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ff8c00';
+        ctx.fill();
+    });
+    requestAnimationFrame(drawSparks);
+}
+drawSparks();
+</script>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REALLYGRIEF — Магазин доната</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:#f4f5f8;color:#1e2022}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{background:#fff;padding:15px 0;box-shadow:0 4px 15px rgba(0,0,0,.04);position:sticky;top:0;z-index:99}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:24px;font-weight:900;color:#1e2022;text-decoration:none}
+.logo span{color:#ff9800}
+.head-right{display:flex;align-items:center;gap:12px}
+.online-pill{background:#e8f5e9;color:#2e7d32;padding:9px 15px;border-radius:12px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-ip{background:#ff9800;color:#fff;border:0;padding:10px 18px;border-radius:12px;font-weight:800;cursor:pointer}
+.banner{margin-top:24px;background:linear-gradient(135deg,#52b765,#3ca050);border-radius:24px;padding:36px 44px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.banner h1{font-size:30px;font-weight:900;margin-bottom:10px}
+.banner p{font-size:15px;margin-bottom:20px;max-width:500px}
+.btn-dark{background:#23272a;color:#fff;border:0;padding:13px 24px;border-radius:14px;font-weight:700;cursor:pointer}
+.art-big{font-size:90px}
+.box{margin-top:24px;background:#fff;border-radius:24px;padding:28px 32px;box-shadow:0 6px 20px rgba(0,0,0,.04)}
+.box-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.box-title{font-size:20px;font-weight:800}
+input[type=range]{width:100%;accent-color:#ff9800;height:8px;margin:12px 0;cursor:pointer}
+.bonus{font-size:13px;font-weight:700;color:#666;margin-bottom:12px}
+.bonus span{color:#4caf50}
+.q-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.q-btn{background:#f1f3f5;border:0;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.q-btn.active{background:#fff3e0;color:#ff9800}
+.calc-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.inputs{display:flex;align-items:center;gap:10px}
+.field{background:#f8f9fa;border:1px solid #e9ecef;border-radius:12px;padding:10px 16px;font-weight:800}
+.field input{border:0;background:transparent;font-weight:800;font-size:16px;width:75px;outline:0}
+.btn-buy{background:#ff9800;color:#fff;border:0;padding:14px 26px;border-radius:14px;font-weight:800;cursor:pointer}
+.recent{margin-top:20px;display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:center}
+.r-item{background:#fff;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap}
+.r-item span{color:#888}
+h2{margin:34px 0 20px;font-size:26px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-bottom:50px}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.04);position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.tag{position:absolute;top:10px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;color:#fff}
+.sale{left:10px;background:#ff2e55}
+.hit{right:10px;background:#2ecc71}
+.pic{height:175px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:68px;margin-bottom:14px}
+.c-title{font-size:18px;font-weight:900;margin-bottom:6px}
+.c-price{font-size:16px;font-weight:800;margin-bottom:4px}
+.c-price span{font-size:13px;color:#888;font-weight:600}
+.c-sub{font-size:12px;color:#888;margin-bottom:14px}
+.c-btn{width:100%;background:#ff9800;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);justify-content:center;align-items:center;z-index:999}
+.modal{background:#fff;border-radius:20px;padding:28px;max-width:380px;width:90%;text-align:center;position:relative}
+.close{position:absolute;top:12px;right:16px;font-size:22px;cursor:pointer}
+.modal input{width:100%;padding:12px;border:2px solid #eee;border-radius:12px;margin:14px 0;font-weight:700}
+footer{background:#fff;text-align:center;padding:24px;color:#888;font-size:13px}
+</style>
+</head>
+<body><script>
+function calcCoins(r) {
+    var num = parseInt(r) || 0;
+    return num >= 1501 ? Math.round(num * 1.1) : num;
+}
+
+function updateCalc(val, skipInput) {
+    var num = parseInt(val);
+    if (isNaN(num) || num < 0) num = 0;
+
+    var s = document.getElementById("slider");
+    var r = document.getElementById("rub");
+
+    if (!skipInput && r) r.value = num;
+
+    if (s) {
+        var sVal = Math.max(10, Math.min(num, 10000));
+        s.value = sVal;
+        var pct = ((sVal - 10) / (10000 - 10)) * 100;
+        s.style.background = "linear-gradient(to right, #ff9900 " + pct + "%, #3a3d45 " + pct + "%)";
+    }
+
+    var coins = calcCoins(num);
+    document.getElementById("topCoins").innerText = coins;
+    document.getElementById("resCoins").innerText = coins;
+
+    document.querySelectorAll('.q-btn').forEach(function(btn) {
+        btn.classList.toggle('active', parseInt(btn.innerText) === num);
+    });
+}
+
+function fromSlider(v) { updateCalc(v, false); }
+function fromRub(v) { updateCalc(v, true); }
+function setAmt(b, a) { updateCalc(a, false); }
+
+updateCalc(500, false);
+</script>
+
+<header>
+  <div class="wrap head">
+    <a href="#" class="logo">REALLY<span>GRIEF</span></a>
+    <div class="head-right">
+      <div class="online-pill"><span class="dot" id="statusDot"></span><span id="onlineText">Онлайн: ...</span></div>
+      <button class="btn-ip" onclick="copyIP(this)">IP: hydragrief.fgh.wtf</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner">
+    <div>
+      <h1>Не знаешь, как зайти?</h1>
+      <p>Скопируй IP сервера REALLYGRIEF в один клик, заходи с версии 1.16.5 — 1.20.4 и начинай играть!</p>
+      <button class="btn-dark" onclick="copyIP(this)">📋 Скопировать IP: hydragrief.fgh.wtf</button>
+    </div>
+    <div class="art-big">⛏️</div>
+  </div>
+
+  <div class="box">
+    <div class="box-top">
+      <div class="box-title">🪙 Покупка игровой валюты</div>
+      <strong id="topCoins" style="font-size:20px">500</strong>
+    </div>
+    <input type="range" id="slider" min="10" max="10000" value="500" oninput="fromSlider(this.value)">
+    <div class="bonus">Бонус <span>+10% к монетам</span> — от 1501 ₽</div>
+    <div class="q-btns">
+      <button class="q-btn" onclick="setAmt(this,100)">100 ₽</button>
+      <button class="q-btn active" onclick="setAmt(this,500)">500 ₽</button>
+      <button class="q-btn" onclick="setAmt(this,1000)">1000 ₽</button>
+      <button class="q-btn" onclick="setAmt(this,2000)">2000 ₽</button>
+      <button class="q-btn" onclick="setAmt(this,5000)">5000 ₽</button>
+    </div>
+    <div class="calc-row">
+      <div class="inputs">
+        <div class="field"><input type="number" id="rub" value="500" oninput="fromRub(this.value)"> ₽</div>
+        <b>⇄</b>
+        <div class="field"><span id="resCoins">500</span> Монет</div>
+      </div>
+      <button class="btn-buy" onclick="buyCoins()">🛒 Приобрести валюту</button>
+    </div>
+  </div>
+
+  <div class="recent">
+    <span style="font-size:13px;font-weight:700;color:#888">Недавно купили:</span>
+    <div class="r-item">🟩 hu***ka <span>— COBRA</span></div>
+    <div class="r-item">🟧 De***on <span>— GOD</span></div>
+    <div class="r-item">🟪 do***nd <span>— D.ADMIN</span></div>
+    <div class="r-item">🟦 le***k4 <span>— OP</span></div>
+  </div>
+
+  <h2>Магазин доната</h2>
+  <div class="grid">
+    <div class="card"><span class="tag sale">МАКСИМУМ</span><div><div class="pic" style="background:linear-gradient(135deg,#cb2d3e,#ef473a)">🔥</div><div class="c-title">OPКА</div><div class="c-price">4999 ₽</div><div class="c-sub">полный доступ • навсегда</div></div><button class="c-btn" onclick="openBuy('OP','4999 ₽')">Купить</button></div>
+    <div class="card"><span class="tag sale">ТОП</span><div><div class="pic" style="background:linear-gradient(135deg,#ff416c,#ff4b2b)">👑</div><div class="c-title">D.ADMIN</div><div class="c-price">2999 ₽</div><div class="c-sub">только навсегда</div></div><button class="c-btn" onclick="openBuy('D.ADMIN','2999 ₽')">Купить</button></div>
+    <div class="card"><div><div class="pic" style="background:linear-gradient(135deg,#8e2de2,#4a00e0)">🛡️</div><div class="c-title">D.MODER</div><div class="c-price">1799 ₽</div><div class="c-sub">только навсегда</div></div><button class="c-btn" onclick="openBuy('D.MODER','1799 ₽')">Купить</button></div>
+    <div class="card"><div><div class="pic" style="background:linear-gradient(135deg,#00b4db,#0083b0)">📖</div><div class="c-title">HELPER</div><div class="c-price">999 ₽</div><div class="c-sub">только навсегда</div></div><button class="c-btn" onclick="openBuy('HELPER','999 ₽')">Купить</button></div>
+    <div class="card"><span class="tag hit">ХИТ!</span><div><div class="pic" style="background:linear-gradient(135deg,#f7971e,#ffd200)">⚡</div><div class="c-title">GOD</div><div class="c-price">ОТ 399 ₽ <span>/ мес</span></div><div class="c-sub">навсегда 799 ₽ <s>1199 ₽</s></div></div><button class="c-btn" onclick="openBuy('GOD','399 ₽')">Купить</button></div>
+    <div class="card"><div><div class="pic" style="background:linear-gradient(135deg,#11998e,#38ef7d)">🐍</div><div class="c-title">COBRA</div><div class="c-price">ОТ 149 ₽ <span>/ мес</span></div><div class="c-sub">навсегда 299 ₽</div></div><button class="c-btn" onclick="openBuy('COBRA','149 ₽')">Купить</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <span class="close" onclick="closeBuy()">&times;</span>
+    <h3 id="mTitle">Покупка</h3>
+    <p id="mPrice" style="color:#666;margin-top:6px">К оплате: 0 ₽</p>
+    <input type="text" id="nick" placeholder="Введите ваш игровой ник...">
+    <button class="c-btn" onclick="pay()">Перейти к оплате</button>
+  </div>
+</div>
+
+<footer>© 2026 REALLYGRIEF. Все права защищены.</footer>
+
+<script>
+var sliderEl = document.getElementById("slider");
+var rubEl = document.getElementById("rub");
+
+function updateAll(val, fromInput) {
+    var num = parseInt(val);
+    if (isNaN(num) || num < 0) num = 0;
+
+    if (!fromInput && rubEl) rubEl.value = num;
+    if (sliderEl) {
+        var sVal = Math.max(parseInt(sliderEl.min) || 10, Math.min(num, parseInt(sliderEl.max) || 10000));
+        sliderEl.value = sVal;
+        paintSlider(sVal);
+    }
+
+    var coins = calc(num);
+    var topC = document.getElementById("topCoins");
+    var resC = document.getElementById("resCoins");
+    if (topC) topC.innerText = coins;
+    if (resC) resC.innerText = coins;
+
+    document.querySelectorAll('.q-btn').forEach(function(btn) {
+        var bVal = parseInt(btn.innerText);
+        btn.classList.toggle('active', bVal === num);
+    });
+}
+
+function fromSlider(v) { updateAll(v, false); }
+function fromRub(v) { updateAll(v, true); }
+function setAmt(b, a) { updateAll(a, false); }
+
+if (sliderEl) {
+    sliderEl.addEventListener("input", function() { updateAll(this.value, false); });
+}
+if (rubEl) {
+    rubEl.addEventListener("input", function() { updateAll(this.value, true); });
+}
+
+updateAll(rubEl ? rubEl.value : 500, false);
